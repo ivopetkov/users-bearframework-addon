@@ -36,7 +36,7 @@ $form->onSubmit = function ($values) use ($app, $providerID, $form) {
     $email = $values['email'];
     $password = $values['password'];
 
-    if (!$app->rateLimiter->logIP('ivopetkov-users-email-signup-form', ['10/m', '50/h'])) {
+    if (!$app->rateLimiter->attemptByIP('ivopetkov-users-email-signup-form', ['10/m', '50/h'])) {
         $form->throwError(__('ivopetkov.users.tryAgainLater'));
     }
 
@@ -44,7 +44,7 @@ $form->onSubmit = function ($values) use ($app, $providerID, $form) {
         $form->throwElementError('email', __('ivopetkov.users.email.signUp.emailTaken'));
     }
 
-    if ($app->rateLimiter->log('ivopetkov-users-email-signup-send-email', $email, ['1/h'])) {
+    if ($app->rateLimiter->attempt('ivopetkov-users-email-signup-send-email-' . $email, ['1/h'])) {
         $key = EmailProvider::generateSignupKey($providerID, $email, $password);
         EmailProvider::sendSignupConfirmEmail($providerID, $email, $key);
     }

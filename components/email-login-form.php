@@ -35,11 +35,11 @@ $form->onSubmit = function ($values) use ($app, $providerID, $form, $getOnLoginU
     $email = $values['email'];
     $password = $values['password'];
 
-    if (!$app->rateLimiter->logIP('ivopetkov-users-email-login-form', ['100/h'])) {
+    if (!$app->rateLimiter->attemptByIP('ivopetkov-users-email-login-form', ['100/h'])) {
         $form->throwError(__('ivopetkov.users.tryAgainLater'));
     }
 
-    if (!$app->rateLimiter->log('ivopetkov-users-email-login-form-email', $email, ['10/m', '50/h'])) {
+    if (!$app->rateLimiter->attempt('ivopetkov-users-email-login-form-email-' . $email, ['10/m', '50/h'])) {
         $form->throwError(__('ivopetkov.users.tryAgainLater'));
     }
 

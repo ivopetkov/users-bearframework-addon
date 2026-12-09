@@ -19,13 +19,13 @@ $form->constraints
 $form->onSubmit = function ($values) use ($app, $providerID, $form) {
     $email = $values['email'];
 
-    if (!$app->rateLimiter->logIP('ivopetkov-users-email-lost-password-form', ['10/m', '50/h'])) {
+    if (!$app->rateLimiter->attemptByIP('ivopetkov-users-email-lost-password-form', ['10/m', '50/h'])) {
         $form->throwError(__('ivopetkov.users.tryAgainLater'));
     }
 
     $userID = EmailProvider::getUserID($providerID, $email);
     if ($userID !== null) {
-        if ($app->rateLimiter->log('ivopetkov-users-email-lost-password-send-email', $userID, ['1/h'])) {
+        if ($app->rateLimiter->attempt('ivopetkov-users-email-lost-password-send-email-' . $userID, ['1/h'])) {
             $key = EmailProvider::generatePasswordResetKey($providerID, $userID);
             EmailProvider::sendPasswordResetEmail($providerID, $email, $key);
         }

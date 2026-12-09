@@ -47,7 +47,7 @@ $form->onSubmit = function ($values) use ($app, $providerID, $form) {
         $form->throwElementError('password2', __('ivopetkov.users.username.signUp.passwordsDontMatch'));
     }
 
-    if (!$app->rateLimiter->logIP('ivopetkov-users-username-signup-form', ['10/m', '50/h'])) {
+    if (!$app->rateLimiter->attemptByIP('ivopetkov-users-username-signup-form', ['10/m', '50/h'])) {
         $form->throwError(__('ivopetkov.users.tryAgainLater'));
     }
 
